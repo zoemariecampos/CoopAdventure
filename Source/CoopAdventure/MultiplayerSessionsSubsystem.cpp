@@ -2,6 +2,8 @@
 
 
 #include "MultiplayerSessionsSubsystem.h"
+#include "OnlineSubsystem.h"
+#include "OnlineSessionSettings.h"
 
 void PrintString(const FString& Str)
 {
@@ -13,15 +15,67 @@ void PrintString(const FString& Str)
 
 UMultiplayerSessionsSubsystem::UMultiplayerSessionsSubsystem()
 {
-	PrintString("MSS Constructor");
+	//PrintString("MSS Constructor");
 }
 
 void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-	PrintString("MSS Initialize");
+	//PrintString("MSS Initialize");
+
+	IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
+
+	if (OnlineSubsystem)
+	{
+		FString SubsystemName = OnlineSubsystem->GetSubsystemName().ToString();
+		PrintString(SubsystemName);
+
+		SessionInterface = OnlineSubsystem->GetSessionInterface();
+		if (SessionInterface.IsValid())
+		{
+			PrintString("Session interface is valid!");
+
+		}
+	}
 }
 
 void UMultiplayerSessionsSubsystem::Deinitialize()
 {
-	UE_LOG(LogTemp, Display, TEXT("MSS Deinitialize"));
+	//UE_LOG(LogTemp, Display, TEXT("MSS Deinitialize"));
+}
+
+void UMultiplayerSessionsSubsystem::CreateServer(FString ServerName)
+{
+	PrintString("CreateServer");
+
+	if (ServerName.IsEmpty())
+	{
+		PrintString("Server name cannot be emoty!");
+		return;
+	}
+	FName MySessionName = FName("Co=op Adventure Session Name");
+
+	FOnlineSessionSettings SessionSettings;
+
+	SessionSettings.bAllowJoinInProgress = true;
+	SessionSettings.bIsDedicated = false;
+	SessionSettings.bShouldAdvertise = true; //other players to find match
+	SessionSettings.NumPublicConnections = 2;
+	SessionSettings.bUseLobbiesIfAvailable = true;
+	SessionSettings.bUsesPresence = true;
+	SessionSettings.bAllowJoinViaPresence = true;
+
+	bool IsLan = false;
+	if (IOnlineSubsystem::Get()->GetSubsystemName() == "NULL")
+	{
+		IsLan = true;	
+	}
+
+	SessionSettings.bIsLANMatch = IsLan;
+
+	SessionInterface->CreateSession(0, MySessionName, SessionSettings);
+}
+
+void UMultiplayerSessionsSubsystem::FindServer(FString ServerName)
+{
+	PrintString("FindServer");
 }
