@@ -16,6 +16,9 @@ void PrintString(const FString& Str)
 UMultiplayerSessionsSubsystem::UMultiplayerSessionsSubsystem()
 {
 	//PrintString("MSS Constructor");
+
+	CreateServerAfterDestroy = false;
+	DestroyServerName = " ";
 }
 
 void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -33,6 +36,7 @@ void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collect
 		if (SessionInterface.IsValid())
 		{
 			SessionInterface->OnCreateSessionCompleteDelegates.AddUObject(this, &UMultiplayerSessionsSubsystem::OnCreateSessionComplete);
+			SessionInterface->OnDestroySessionCompleteDelegates.AddUObject(this, &UMultiplayerSessionsSubsystem::OnDestroySessionComplete);
 		}
 	}
 }
@@ -51,7 +55,18 @@ void UMultiplayerSessionsSubsystem::CreateServer(FString ServerName)
 		PrintString("Server name cannot be emoty!");
 		return;
 	}
-	FName MySessionName = FName("Co=op Adventure Session Name");
+	FName MySessionName = FName("Co-op Adventure Session Name");
+
+	FNamedOnlineSession *ExistingSession = SessionInterface->GetNamedSession(MySessionName);
+	if (ExistingSession)
+	{
+		FString Msg = FString::Printf(TEXT("Session with name %s already exists, destroying it!"), *MySessionName.ToString());
+		PrintString(Msg);
+		CreateServerAfterDestroy = true;
+		DestroyServerName = ServerName; 
+		SessionInterface->DestroySession(MySessionName);
+		return;
+	}
 
 	FOnlineSessionSettings SessionSettings;
 
@@ -86,6 +101,18 @@ void UMultiplayerSessionsSubsystem::OnCreateSessionComplete(FName SessionName, b
 	if (WasSuccessful)
 	{
 		GetWorld()->ServerTravel("/Game/ThirdPerson/Lvl_ThirdPerson?listen");
+	}
+}
+
+void UMultiplayerSessionsSubsystem::OnDestroySessionComplete(FName SessionName, bool WasSuccessful)
+{
+	FString Msg = FString::Printf(TEXT("OnDestroySessionComplete, Session Name: %s, Success %d"), *SessionName.ToString(), WasSuccessful);
+	PrintString(Msg);
+
+	if (CreateServerAfterDestroy)
+	{
+		CreateServerAfterDestroy = false;
+		CreateServer(DestroyServerName);
 	}
 }
 
