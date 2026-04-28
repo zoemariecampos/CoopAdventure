@@ -19,6 +19,7 @@ UMultiplayerSessionsSubsystem::UMultiplayerSessionsSubsystem()
 
 	CreateServerAfterDestroy = false;
 	DestroyServerName = " ";
+	ServerNameToFind = " ";
 }
 
 void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -53,7 +54,7 @@ void UMultiplayerSessionsSubsystem::CreateServer(FString ServerName)
 
 	if (ServerName.IsEmpty())
 	{
-		PrintString("Server name cannot be emoty!");
+		PrintString("Server name cannot be empty!");
 		return;
 	}
 	FName MySessionName = FName("Co-op Adventure Session Name");
@@ -79,13 +80,15 @@ void UMultiplayerSessionsSubsystem::CreateServer(FString ServerName)
 	SessionSettings.bUsesPresence = true;
 	SessionSettings.bAllowJoinViaPresence = true;
 
-	bool IsLan = false;
+	bool IsLAN = false;
 	if (IOnlineSubsystem::Get()->GetSubsystemName() == "NULL")
 	{
-		IsLan = true;	
+		IsLAN = true;	
 	}
 
-	SessionSettings.bIsLANMatch = IsLan;
+	SessionSettings.bIsLANMatch = IsLAN;
+
+	SessionSettings.Set(FName("SERVER_NAME"), ServerName, EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
 
 	SessionInterface->CreateSession(0, MySessionName, SessionSettings);
 }
@@ -110,6 +113,8 @@ void UMultiplayerSessionsSubsystem::FindServer(FString ServerName)
 	SessionSearch->bIsLanQuery = IsLAN;
 	SessionSearch->MaxSearchResults = 9999;
 	SessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+
+	ServerNameToFind = ServerName;
 
 	SessionInterface->FindSessions(0, SessionSearch.ToSharedRef());
 }
@@ -145,6 +150,18 @@ void UMultiplayerSessionsSubsystem::OnFindSessionsComplete(bool WasSuccessful)
 	{
 		FString Msg = FString::Printf(TEXT("%d sessions found."), Results.Num());
 		PrintString(Msg);
+
+		for (FOnlineSessionSearchResult Result : Results)
+		{
+			if (Result.IsValid())
+			{
+				FString ServerName = "No-name";
+				Result.Session.SessionSettings.Get(FName("SERVER_NAME"), ServerName);
+
+				FString Msg2 = FString::Printf(TEXT("ServerName: %s"), *ServerName);
+				PrintString(Msg2);
+			}
+		}
 	}
 	else
 	{
