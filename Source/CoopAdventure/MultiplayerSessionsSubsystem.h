@@ -37,9 +37,12 @@ public:
 
 	void OnFindSessionsComplete(bool WasSuccessful);
 
+	void OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
+
 	bool CreateServerAfterDestroy;
 	FString DestroyServerName;
 	FString ServerNameToFind;
+	FName MySessionName;
 
 	TSharedPtr<FOnlineSessionSearch> SessionSearch; 
 };
