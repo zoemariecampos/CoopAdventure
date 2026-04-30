@@ -1,12 +1,11 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #include "Net/UnrealNetwork.h"
+#include "CoopAdventureCharacter.h"
+
 #include "CollectableKey.h"
 
 // Sets default values
 ACollectableKey::ACollectableKey()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
 	bReplicates = true;
@@ -38,6 +37,21 @@ void ACollectableKey::BeginPlay()
 void ACollectableKey::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (HasAuthority())
+	{
+		TArray<AActor*> OverlapActors;
+		Capsule->GetOverlappingActors(OverlapActors, ACoopAdventureCharacter::StaticClass());
+
+		if (OverlapActors.Num() > 0)
+		{
+			if (!IsCollected)
+			{
+				IsCollected = true;
+				OnRep_IsCollected();
+			}
+		}
+	}
 }
 
 void ACollectableKey::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -49,9 +63,16 @@ void ACollectableKey::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 }
 
 
-
 void ACollectableKey::OnRep_IsCollected()
 {
-
+	if (HasAuthority())
+	{
+		UE_LOG(LogTemp, Display, TEXT("OnRepIsCollected from the server"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("OnRepIsCollected from the client"));
+	}
+	Mesh->SetVisibility(!IsCollected);
 }
 

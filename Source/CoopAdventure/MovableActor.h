@@ -1,6 +1,6 @@
 #pragma once
 
-	virtual void Tick(float DeltaTi#include "CoreMinimal.h"
+#include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/ArrowComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -20,7 +20,7 @@ protected:
 	virtual void BeginPlay() override;
 
 public:	
-me) override;
+	virtual void Tick(float DeltaTime) override;
 
 	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
 	USceneComponent* RootComp;
