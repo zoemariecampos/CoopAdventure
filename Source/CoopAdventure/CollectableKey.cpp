@@ -1,7 +1,6 @@
+#include "CollectableKey.h"
 #include "Net/UnrealNetwork.h"
 #include "CoopAdventureCharacter.h"
-
-#include "CollectableKey.h"
 
 // Sets default values
 ACollectableKey::ACollectableKey()
